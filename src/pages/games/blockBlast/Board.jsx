@@ -1,8 +1,8 @@
 import { memo, useMemo } from "react"
 import { motion } from "motion/react"
-import { TIMING } from "./constants"
+import { BOARD_SIZE, TIMING } from "./constants"
 import { CandyBlock } from "./Block"
-import { buildParticles, cellKeyOf } from "./boardFx"
+import { buildLineBeams, buildParticles, cellKeyOf } from "./boardFx"
 import { PALETTE_BY_ID } from "./shapes"
 
 const BoardCell = memo(function BoardCell({
@@ -23,7 +23,7 @@ const BoardCell = memo(function BoardCell({
         data-cell={`${r}-${c}`}
         initial={reduceMotion ? false : { scale: 0.72, opacity: 0.35 }}
         animate={
-          blasting ? { scale: [1, 1.12, 0.08], opacity: [1, 1, 0] } : { scale: 1, opacity: 1 }
+          blasting ? { scale: [1, 1.15, 0.05], opacity: [1, 1, 0] } : { scale: 1, opacity: 1 }
         }
         transition={
           blasting
@@ -74,18 +74,30 @@ export const BoardGrid = memo(function BoardGrid({
   preview,
   highlight,
   clearFx,
+  streak = 0,
   boardRef,
   reduceMotion,
 }) {
   const particles = useMemo(
-    () => (clearFx && !reduceMotion ? buildParticles(clearFx.cells, 2) : []),
+    () => (clearFx && !reduceMotion ? buildParticles(clearFx.cells, 4) : []),
     [clearFx, reduceMotion]
   )
+
+  const beams = useMemo(
+    () =>
+      clearFx && !reduceMotion
+        ? buildLineBeams(clearFx.rowsToClear, clearFx.colsToClear)
+        : [],
+    [clearFx, reduceMotion]
+  )
+
+  const boardComboClass =
+    streak >= 4 ? "bb-board-overdrive" : streak >= 2 ? "bb-board-combo" : ""
 
   return (
     <div
       ref={boardRef}
-      className="bb-board relative grid aspect-square w-full touch-none grid-cols-8 gap-[5px] rounded-[26px] p-2 select-none"
+      className={`bb-board relative grid aspect-square w-full touch-none grid-cols-8 gap-[5px] rounded-[26px] p-2 select-none ${boardComboClass}`}
     >
       {board.map((row, r) =>
         row.map((cell, c) => {
@@ -112,24 +124,54 @@ export const BoardGrid = memo(function BoardGrid({
         })
       )}
 
-      {particles.length > 0 && (
+      {/* Laser Beams, Shockwaves & Shatter Particles */}
+      {clearFx && !reduceMotion && (
         <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-[26px]">
-          {particles.map((particle) => (
+          {clearFx.perfect && <div className="bb-supernova-flash" />}
+
+          {clearFx.origin && (
             <span
-              key={particle.key}
-              className="bb-particle"
+              className="bb-shockwave-ring"
               style={{
-                left: `${particle.x}%`,
-                top: `${particle.y}%`,
-                width: particle.size,
-                height: particle.size,
-                background: PALETTE_BY_ID[particle.colorId]?.mid ?? "#ffffff",
-                animationDelay: `${particle.delay}ms`,
-                "--bb-dx": `${particle.dx}px`,
-                "--bb-dy": `${particle.dy}px`,
+                left: `${((clearFx.origin.c + 0.5) / BOARD_SIZE) * 100}%`,
+                top: `${((clearFx.origin.r + 0.5) / BOARD_SIZE) * 100}%`,
               }}
             />
+          )}
+
+          {beams.map((beam) => (
+            <span
+              key={beam.key}
+              className={beam.kind === "row" ? "bb-laser-row" : "bb-laser-col"}
+              style={
+                beam.kind === "row"
+                  ? { top: `${beam.posPct}%`, animationDelay: `${beam.delay}ms` }
+                  : { left: `${beam.posPct}%`, animationDelay: `${beam.delay}ms` }
+              }
+            />
           ))}
+
+          {particles.map((particle) => {
+            const colorHex = PALETTE_BY_ID[particle.colorId]?.mid ?? "#ffffff"
+            return (
+              <span
+                key={particle.key}
+                className={`bb-particle ${particle.isSpark ? "bb-particle-spark" : ""}`}
+                style={{
+                  left: `${particle.x}%`,
+                  top: `${particle.y}%`,
+                  width: particle.size,
+                  height: particle.size,
+                  background: particle.isSpark ? "#ffffff" : colorHex,
+                  boxShadow: `0 0 8px ${colorHex}`,
+                  animationDelay: `${particle.delay}ms`,
+                  "--bb-dx": `${particle.dx}px`,
+                  "--bb-dy": `${particle.dy}px`,
+                  "--bb-rot": `${particle.rot}deg`,
+                }}
+              />
+            )
+          })}
         </div>
       )}
     </div>

@@ -2,7 +2,11 @@ import { motion } from "motion/react"
 import { Gamepad2, Trophy, Star, ArrowLeft, Bot, Users } from "lucide-react"
 import { Link } from "react-router-dom"
 import { StaggerGroup, Reveal } from "../components/ui/Reveal"
+import TiltCard from "../components/ui/TiltCard"
+import LaserDivider from "../components/ui/LaserDivider"
+import TextScramble from "../components/ui/TextScramble"
 import { staggerItem } from "../lib/animations"
+import { portfolioAudio } from "../lib/portfolioAudio"
 
 const games = [
   {
@@ -36,10 +40,9 @@ const stats = [
 
 function GameCard({ game }) {
   return (
-    <motion.div
+    <TiltCard
       variants={staggerItem}
-      whileHover={{ y: -6 }}
-      transition={{ duration: 0.35 }}
+      intensity={10}
       className={`group relative flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-white/[0.02] transition-all duration-300 hover:border-white/25 ${game.glow}`}
     >
       <span className="absolute inset-x-0 top-0 z-10 h-px origin-left scale-x-0 bg-gradient-to-r from-transparent via-white/70 to-transparent transition-transform duration-700 group-hover:scale-x-100" />
@@ -65,7 +68,7 @@ function GameCard({ game }) {
 
       {/* Card Body */}
       <div className="flex flex-1 flex-col p-7">
-        <h3 className="font-display text-2xl font-bold text-white">
+        <h3 className="tilt-depth-sm font-display text-2xl font-bold text-white">
           {game.name}
         </h3>
 
@@ -84,13 +87,14 @@ function GameCard({ game }) {
 
         <Link
           to={game.path}
-          className={`mt-6 inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r ${game.theme} py-3.5 text-sm font-bold text-white transition-all hover:scale-[1.02] hover:brightness-110 active:scale-[0.98]`}
+          onClick={() => portfolioAudio.click()}
+          className={`tilt-depth-sm mt-6 inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r ${game.theme} py-3.5 text-sm font-bold text-white transition-all hover:scale-[1.02] hover:brightness-110 active:scale-[0.98]`}
         >
           <Gamepad2 size={18} />
           Mainkan Sekarang →
         </Link>
       </div>
-    </motion.div>
+    </TiltCard>
   )
 }
 
@@ -116,6 +120,8 @@ export default function Games() {
           <Reveal>
             <Link
               to="/"
+              onMouseEnter={() => portfolioAudio.hover()}
+              onClick={() => portfolioAudio.click()}
               className="inline-flex items-center gap-2 text-sm text-slate-400 transition-colors hover:text-accent"
             >
               <ArrowLeft size={16} />
@@ -125,17 +131,22 @@ export default function Games() {
 
           <Reveal delay={0.1}>
             <div className="mt-8 flex items-center gap-3">
-              <span className="h-px w-10 bg-gradient-to-r from-white/50 to-transparent" />
-              <span className="text-[11px] font-semibold tracking-[0.35em] text-accent/80 uppercase">
-                Play & Enjoy
-              </span>
+              <span className="h-px w-10 bg-gradient-to-r from-cyan-200/60 via-white/50 to-transparent" />
+              <TextScramble
+                text="Play & Enjoy"
+                trigger="mount"
+                duration={700}
+                className="text-[11px] font-semibold tracking-[0.35em] text-accent/80 uppercase"
+              />
             </div>
           </Reveal>
 
           <Reveal delay={0.2}>
             <h1 className="mt-5 font-display text-5xl font-extrabold tracking-tight sm:text-6xl lg:text-7xl">
-              Interactive{" "}
-              <span className="gradient-text">Games</span>
+              <TextScramble text="Interactive" trigger="mount" duration={850} hoverRescramble />{" "}
+              <span className="gradient-text">
+                <TextScramble text="Games" trigger="mount" duration={950} delay={180} hoverRescramble />
+              </span>
             </h1>
           </Reveal>
 
@@ -172,7 +183,9 @@ export default function Games() {
       </section>
 
       {/* Games Grid */}
-      <section className="relative overflow-hidden border-t border-white/10 bg-[#050505] px-5 py-24 md:px-8 md:py-32">
+      <section className="relative overflow-hidden bg-[#050505] px-5 py-24 md:px-8 md:py-32">
+        <LaserDivider accent="cyan" playSound />
+
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-20 left-0 h-72 w-72 rounded-full bg-white/[0.04] blur-3xl"
@@ -181,10 +194,12 @@ export default function Games() {
         <div className="relative mx-auto w-full max-w-5xl">
           <Reveal>
             <div className="flex items-center gap-3">
-              <span className="h-px w-10 bg-gradient-to-r from-white/50 to-transparent" />
-              <span className="text-[11px] font-semibold tracking-[0.35em] text-accent/80 uppercase">
-                Pilih Game
-              </span>
+              <span className="h-px w-10 bg-gradient-to-r from-cyan-200/60 via-white/50 to-transparent" />
+              <TextScramble
+                text="Pilih Game"
+                duration={650}
+                className="text-[11px] font-semibold tracking-[0.35em] text-accent/80 uppercase"
+              />
             </div>
           </Reveal>
 

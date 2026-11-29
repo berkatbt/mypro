@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react"
 import { motion, AnimatePresence, useScroll, useSpring } from "motion/react"
-import { Menu, X, Gamepad2 } from "lucide-react"
+import { Menu, X, Gamepad2, Volume2, VolumeX } from "lucide-react"
 import { Link, useLocation } from "react-router-dom"
+import { portfolioAudio } from "../../lib/portfolioAudio"
 
 const links = [
   { label: "Home", href: "#home", route: "/" },
@@ -12,9 +13,44 @@ const links = [
   { label: "Contact", href: "#contact", route: "/" },
 ]
 
+function SoundToggleButton({ enabled, onToggle }) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      onMouseEnter={() => portfolioAudio.hover()}
+      aria-label={enabled ? "Matikan efek suara" : "Aktifkan efek suara"}
+      title={enabled ? "Sound FX: ON" : "Sound FX: OFF"}
+      className={`group flex items-center gap-2 rounded-full border px-3 py-1.5 text-[11px] font-semibold tracking-wider uppercase transition-all duration-300 ${
+        enabled
+          ? "border-cyan-200/35 bg-white/[0.06] text-white shadow-[0_0_16px_rgba(165,243,252,0.16)] hover:border-cyan-200/60"
+          : "border-white/15 bg-white/[0.02] text-slate-400 hover:border-white/30 hover:text-white"
+      }`}
+    >
+      {enabled ? (
+        <>
+          <Volume2 size={14} className="text-cyan-200" />
+          <span className="flex h-3 items-end gap-[2px]" aria-hidden="true">
+            <span className="sound-bar h-full w-[2px] rounded-full bg-cyan-200" style={{ animationDelay: "0ms" }} />
+            <span className="sound-bar h-full w-[2px] rounded-full bg-white" style={{ animationDelay: "180ms" }} />
+            <span className="sound-bar h-full w-[2px] rounded-full bg-cyan-200" style={{ animationDelay: "320ms" }} />
+          </span>
+          <span className="hidden sm:inline">SFX</span>
+        </>
+      ) : (
+        <>
+          <VolumeX size={14} />
+          <span className="hidden sm:inline">Mute</span>
+        </>
+      )}
+    </button>
+  )
+}
+
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
+  const [soundEnabled, setSoundEnabled] = useState(() => portfolioAudio.isEnabled())
   const location = useLocation()
   const { scrollYProgress } = useScroll()
   const progress = useSpring(scrollYProgress, {
@@ -22,6 +58,10 @@ export default function Navbar() {
     damping: 30,
     restDelta: 0.001,
   })
+
+  useEffect(() => {
+    return portfolioAudio.subscribe((next) => setSoundEnabled(next))
+  }, [])
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 30)
@@ -53,7 +93,12 @@ export default function Navbar() {
       }`}
     >
       <nav className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 md:px-8">
-        <Link to="/" className="flex items-center gap-3">
+        <Link
+          to="/"
+          onClick={() => portfolioAudio.click()}
+          onMouseEnter={() => portfolioAudio.hover()}
+          className="flex items-center gap-3"
+        >
           <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 bg-white/5 shadow-[0_0_18px_rgba(255,255,255,0.08)]">
             <img
               src="/logo.png"
@@ -62,22 +107,25 @@ export default function Navbar() {
               onError={(event) => {
                 event.currentTarget.style.display = "none"
                 event.currentTarget.parentElement.textContent = "B"
-              }}/>
+              }}
+            />
           </div>
           <span className="font-display text-xl font-bold text-white">
             Berkat<span className="text-accent">.</span>
           </span>
         </Link>
 
-        <div className="hidden items-center gap-9 md:flex">
+        <div className="hidden items-center gap-8 md:flex">
           {links.map((link) => {
             const active = isActive(link)
-            
+
             if (link.isRoute) {
               return (
                 <Link
                   key={link.href}
                   to={link.href}
+                  onMouseEnter={() => portfolioAudio.hover()}
+                  onClick={() => portfolioAudio.click()}
                   className={`flex items-center gap-1.5 text-sm font-medium transition-colors ${
                     active ? "text-accent" : "text-slate-300 hover:text-accent"
                   }`}
@@ -87,12 +135,16 @@ export default function Navbar() {
                 </Link>
               )
             }
-            
+
             return (
               <Link
                 key={link.href}
                 to={`/${link.href}`}
-                onClick={() => scrollToSection(link.href.slice(1))}
+                onMouseEnter={() => portfolioAudio.hover()}
+                onClick={() => {
+                  portfolioAudio.click()
+                  scrollToSection(link.href.slice(1))
+                }}
                 className={`text-sm font-medium transition-colors ${
                   active ? "text-slate-300 hover:text-accent" : "text-slate-300 hover:text-accent"
                 }`}
@@ -101,23 +153,37 @@ export default function Navbar() {
               </Link>
             )
           })}
+
+          <SoundToggleButton
+            enabled={soundEnabled}
+            onToggle={() => portfolioAudio.toggle()}
+          />
         </div>
 
-        <button
-          type="button"
-          aria-label={open ? "Tutup menu" : "Buka menu"}
-          aria-expanded={open}
-          onClick={() => setOpen(!open)}
-          className="rounded-lg p-2 text-white md:hidden"
-        >
-          {open ? <X /> : <Menu />}
-        </button>
+        <div className="flex items-center gap-2 md:hidden">
+          <SoundToggleButton
+            enabled={soundEnabled}
+            onToggle={() => portfolioAudio.toggle()}
+          />
+          <button
+            type="button"
+            aria-label={open ? "Tutup menu" : "Buka menu"}
+            aria-expanded={open}
+            onClick={() => {
+              portfolioAudio.click()
+              setOpen(!open)
+            }}
+            className="rounded-lg p-2 text-white"
+          >
+            {open ? <X /> : <Menu />}
+          </button>
+        </div>
       </nav>
 
       <motion.span
         aria-hidden="true"
         style={{ scaleX: progress }}
-        className="absolute bottom-0 left-0 h-px w-full origin-left bg-gradient-to-r from-white/20 via-white/70 to-white/20"
+        className="absolute bottom-0 left-0 h-[1.5px] w-full origin-left bg-gradient-to-r from-white/25 via-cyan-200/85 to-white shadow-[0_0_12px_rgba(165,243,252,0.55)]"
       />
 
       <AnimatePresence>
@@ -131,13 +197,16 @@ export default function Navbar() {
             <div className="flex flex-col gap-1 px-5 py-4">
               {links.map((link) => {
                 const active = isActive(link)
-                
+
                 if (link.isRoute) {
                   return (
                     <Link
                       key={link.href}
                       to={link.href}
-                      onClick={() => setOpen(false)}
+                      onClick={() => {
+                        portfolioAudio.click()
+                        setOpen(false)
+                      }}
                       className={`flex items-center gap-2 rounded-lg px-3 py-3 text-sm hover:bg-white/10 ${
                         active ? "text-accent" : "text-slate-200"
                       }`}
@@ -147,12 +216,13 @@ export default function Navbar() {
                     </Link>
                   )
                 }
-                
+
                 return (
                   <Link
                     key={link.href}
                     to={`/${link.href}`}
                     onClick={() => {
+                      portfolioAudio.click()
                       setOpen(false)
                       scrollToSection(link.href.slice(1))
                     }}
@@ -162,7 +232,12 @@ export default function Navbar() {
                   </Link>
                 )
               })}
-              <a href="/cv.pdf" download className="px-3 py-3 text-sm text-accent">
+              <a
+                href="/cv.pdf"
+                download
+                onClick={() => portfolioAudio.click()}
+                className="px-3 py-3 text-sm text-accent"
+              >
                 Download CV
               </a>
             </div>

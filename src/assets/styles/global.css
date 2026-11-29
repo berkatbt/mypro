@@ -142,6 +142,91 @@ a:focus-visible {
   opacity: 1;
 }
 
+/* 3D Holographic Tilt Card sheen & border shimmer */
+.tilt-holo-card {
+  will-change: transform;
+}
+
+.holo-sheen {
+  background: radial-gradient(
+    420px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(255, 255, 255, 0.12),
+    rgba(165, 243, 252, 0.05) 38%,
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  mix-blend-mode: screen;
+}
+
+.tilt-holo-card:hover .holo-sheen {
+  opacity: 1;
+}
+
+.tilt-depth-sm {
+  transform: translateZ(14px);
+}
+
+.tilt-depth-md {
+  transform: translateZ(24px);
+}
+
+/* Button shockwave & light sweep */
+@keyframes btn-ripple-expand {
+  0% {
+    transform: translate(-50%, -50%) scale(0.2);
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(3.2);
+    opacity: 0;
+  }
+}
+
+.btn-shockwave-ring {
+  position: absolute;
+  width: 90px;
+  height: 90px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(165, 243, 252, 0.85);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.25), transparent 70%);
+  pointer-events: none;
+  animation: btn-ripple-expand 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes cyber-pulse-ring {
+  0% {
+    transform: scale(0.88);
+    opacity: 0.45;
+  }
+  70% {
+    transform: scale(1.22);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.22);
+    opacity: 0;
+  }
+}
+
+.cyber-ring-pulse {
+  animation: cyber-pulse-ring 3.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes eq-bar {
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.sound-bar {
+  transform-origin: bottom;
+  animation: eq-bar 0.85s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -154,6 +239,11 @@ a:focus-visible {
 
   .marquee-track {
     animation: none !important;
+  }
+
+  .tilt-depth-sm,
+  .tilt-depth-md {
+    transform: none !important;
   }
 }
 

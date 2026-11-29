@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from "motion/react"
 import { EASE } from "../../lib/animations"
+import TextScramble from "./TextScramble"
 
 export default function SectionHeading({
   index,
@@ -25,10 +26,13 @@ export default function SectionHeading({
             {index}
           </span>
         )}
-        <span className="h-px w-10 bg-gradient-to-r from-white/50 to-transparent" />
-        <span className="text-[11px] font-semibold tracking-[0.35em] text-accent/80 uppercase">
-          {eyebrow}
-        </span>
+        <span className="h-px w-10 bg-gradient-to-r from-cyan-200/60 via-white/50 to-transparent" />
+        <TextScramble
+          text={eyebrow}
+          duration={700}
+          delay={80}
+          className="text-[11px] font-semibold tracking-[0.35em] text-accent/85 uppercase"
+        />
       </motion.div>
 
       <h2 className="mt-5 font-display text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl">

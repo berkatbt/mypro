@@ -23,6 +23,36 @@
     inset 0 -12px 26px rgba(0, 0, 0, 0.42),
     0 24px 60px rgba(3, 5, 20, 0.6);
   border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: box-shadow 380ms ease, border-color 380ms ease;
+}
+
+.bb-board-combo {
+  border-color: rgba(251, 146, 60, 0.48);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -12px 26px rgba(0, 0, 0, 0.42),
+    0 0 38px rgba(249, 115, 22, 0.34),
+    0 24px 60px rgba(3, 5, 20, 0.65);
+}
+
+.bb-board-overdrive {
+  border-color: rgba(165, 243, 252, 0.65);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -12px 26px rgba(0, 0, 0, 0.42),
+    0 0 48px rgba(249, 115, 22, 0.45),
+    0 0 85px rgba(56, 189, 248, 0.32),
+    0 24px 60px rgba(3, 5, 20, 0.7);
+  animation: bb-overdrive-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes bb-overdrive-pulse {
+  0%, 100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.08);
+  }
 }
 
 .bb-slot {
@@ -178,25 +208,150 @@
   background: rgba(255, 255, 255, 0.07);
 }
 
-/* ── Clear particles ──────────────────────────────────────────────────────── */
+/* ── Clear particles, shockwaves & laser beams ────────────────────────────── */
 
 .bb-particle {
   position: absolute;
   border-radius: 2px;
   transform: translate3d(-50%, -50%, 0);
-  animation: bb-particle-fly 640ms cubic-bezier(0.18, 0.7, 0.3, 1) forwards;
+  animation: bb-particle-fly 680ms cubic-bezier(0.18, 0.7, 0.3, 1) forwards;
   will-change: transform, opacity;
+}
+
+.bb-particle-spark {
+  border-radius: 999px;
 }
 
 @keyframes bb-particle-fly {
   from {
     opacity: 1;
-    transform: translate3d(-50%, -50%, 0) scale(1);
+    transform: translate3d(-50%, -50%, 0) rotate(0deg) scale(1.1);
   }
   to {
     opacity: 0;
     transform: translate3d(calc(-50% + var(--bb-dx)), calc(-50% + var(--bb-dy)), 0)
-      scale(0.25);
+      rotate(var(--bb-rot, 180deg)) scale(0.18);
+  }
+}
+
+.bb-shockwave-ring {
+  position: absolute;
+  width: 24%;
+  height: 24%;
+  border-radius: 9999px;
+  border: 2.5px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 0 22px rgba(165, 243, 252, 0.85),
+    inset 0 0 14px rgba(255, 255, 255, 0.45);
+  transform: translate(-50%, -50%) scale(0.2);
+  animation: bb-shockwave-expand 580ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  pointer-events: none;
+}
+
+@keyframes bb-shockwave-expand {
+  0% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(0.18);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(4.2);
+  }
+}
+
+.bb-laser-row {
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  height: 11%;
+  transform: translateY(-50%) scaleX(0);
+  transform-origin: center;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(165, 243, 252, 0.45) 18%,
+    rgba(255, 255, 255, 0.95) 50%,
+    rgba(165, 243, 252, 0.45) 82%,
+    transparent
+  );
+  box-shadow: 0 0 24px rgba(165, 243, 252, 0.85);
+  animation: bb-laser-row-flash 440ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.bb-laser-col {
+  position: absolute;
+  top: -4%;
+  bottom: -4%;
+  width: 11%;
+  transform: translateX(-50%) scaleY(0);
+  transform-origin: center;
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgba(165, 243, 252, 0.45) 18%,
+    rgba(255, 255, 255, 0.95) 50%,
+    rgba(165, 243, 252, 0.45) 82%,
+    transparent
+  );
+  box-shadow: 0 0 24px rgba(165, 243, 252, 0.85);
+  animation: bb-laser-col-flash 440ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes bb-laser-row-flash {
+  0% {
+    opacity: 0;
+    transform: translateY(-50%) scaleX(0.15) scaleY(1.2);
+  }
+  35% {
+    opacity: 1;
+    transform: translateY(-50%) scaleX(1.05) scaleY(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-50%) scaleX(1.1) scaleY(0.15);
+  }
+}
+
+@keyframes bb-laser-col-flash {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) scaleY(0.15) scaleX(1.2);
+  }
+  35% {
+    opacity: 1;
+    transform: translateX(-50%) scaleY(1.05) scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) scaleY(1.1) scaleX(0.15);
+  }
+}
+
+.bb-supernova-flash {
+  position: absolute;
+  inset: 0;
+  border-radius: 26px;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 255, 255, 0.9),
+    rgba(251, 191, 36, 0.45) 45%,
+    rgba(56, 189, 248, 0.25) 75%,
+    transparent
+  );
+  animation: bb-supernova 750ms ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes bb-supernova {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.25);
   }
 }
 
@@ -207,7 +362,7 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 4px 12px rgba(255, 190, 60, 0.55));
+  filter: drop-shadow(0 6px 18px rgba(255, 190, 60, 0.72));
   text-align: center;
   line-height: 1;
 }
@@ -215,8 +370,8 @@
 .bb-combo-chip {
   background: linear-gradient(180deg, #ff9f43, #f05555);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.4),
-    0 6px 16px rgba(240, 85, 85, 0.35);
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 6px 20px rgba(240, 85, 85, 0.48);
 }
 
 .bb-settings-panel {
@@ -230,7 +385,12 @@
   .bb-cell-preview,
   .bb-cell-glow,
   .bb-cell-light-inner,
-  .bb-particle {
+  .bb-particle,
+  .bb-shockwave-ring,
+  .bb-laser-row,
+  .bb-laser-col,
+  .bb-supernova-flash,
+  .bb-board-overdrive {
     animation: none;
   }
 }

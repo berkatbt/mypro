@@ -1,9 +1,10 @@
-import { motion } from "motion/react"
 import { BrainCircuit, Database, MonitorSmartphone, Server, Wrench } from "lucide-react"
 import { profile } from "../data/profile"
 import SectionHeading from "../components/ui/SectionHeading"
 import Marquee from "../components/ui/Marquee"
 import { StaggerGroup } from "../components/ui/Reveal"
+import TiltCard from "../components/ui/TiltCard"
+import LaserDivider from "../components/ui/LaserDivider"
 import { staggerItem } from "../lib/animations"
 
 const iconMap = {
@@ -26,8 +27,10 @@ export default function Skills() {
   return (
     <section
       id="skills"
-      className="relative overflow-hidden border-t border-white/10 bg-[#050505] px-5 py-24 md:px-8 md:py-32"
+      className="relative overflow-hidden bg-[#050505] px-5 py-24 md:px-8 md:py-32"
     >
+      <LaserDivider accent="cyan" playSound />
+
       <div
         aria-hidden="true"
         className="pointer-events-none absolute top-1/3 -left-24 h-72 w-72 rounded-full bg-white/[0.04] blur-3xl"
@@ -47,15 +50,14 @@ export default function Skills() {
           const Icon = iconMap[group.key] ?? Wrench
 
           return (
-            <motion.div
+            <TiltCard
               key={group.key}
               variants={staggerItem}
-              whileHover={{ y: -6 }}
-              transition={{ duration: 0.35 }}
-              className="group relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] p-6 transition-colors duration-300 hover:border-white/25 hover:bg-white/[0.04]"
+              intensity={10}
+              className="group relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] p-6 transition-colors duration-300 hover:border-cyan-200/35 hover:bg-white/[0.04]"
             >
-              <div className="flex items-start justify-between">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-white/80 transition-all duration-300 group-hover:border-white/30 group-hover:bg-white/[0.08] group-hover:text-white">
+              <div className="tilt-depth-sm flex items-start justify-between">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-white/80 transition-all duration-300 group-hover:border-cyan-200/40 group-hover:bg-white/[0.08] group-hover:text-white group-hover:shadow-[0_0_20px_rgba(165,243,252,0.25)]">
                   <Icon size={20} />
                 </span>
                 <span className="font-display text-xs font-semibold tracking-[0.3em] text-white/25">
@@ -63,7 +65,7 @@ export default function Skills() {
                 </span>
               </div>
 
-              <h3 className="mt-6 font-display text-lg font-semibold text-white">
+              <h3 className="tilt-depth-sm mt-6 font-display text-lg font-semibold text-white">
                 {group.title}
               </h3>
 
@@ -71,15 +73,15 @@ export default function Skills() {
                 {group.items.map((item) => (
                   <li
                     key={item}
-                    className="rounded-md border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-xs text-slate-400 transition-colors duration-300 group-hover:border-white/15 group-hover:text-slate-300"
+                    className="rounded-md border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-xs text-slate-400 transition-colors duration-300 group-hover:border-white/20 group-hover:text-slate-200"
                   >
                     {item}
                   </li>
                 ))}
               </ul>
 
-              <span className="absolute inset-x-6 bottom-0 h-px origin-left scale-x-0 bg-gradient-to-r from-white/60 to-transparent transition-transform duration-500 group-hover:scale-x-100" />
-            </motion.div>
+              <span className="absolute inset-x-6 bottom-0 h-px origin-left scale-x-0 bg-gradient-to-r from-cyan-200/75 via-white/60 to-transparent transition-transform duration-500 group-hover:scale-x-100" />
+            </TiltCard>
           )
         })}
       </StaggerGroup>
