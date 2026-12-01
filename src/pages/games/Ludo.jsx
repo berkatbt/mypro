@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion, AnimatePresence, useReducedMotion } from 'motion/react'
+import { motion, AnimatePresence, useAnimationControls, useReducedMotion } from 'motion/react'
 import {
   ArrowLeft,
   HelpCircle,
@@ -11,7 +11,9 @@ import {
 
 import {
   COLOR_CONFIG,
+  COMMON_TRACK,
   GAME_PHASES,
+  HOME_POS,
 } from './ludo/constants'
 import {
   createInitialState,
@@ -36,6 +38,22 @@ import Confetti from './ludo/Confetti'
 import { GameOverModal, HelpModal, SettingsModal, SetupModal } from './ludo/Modals'
 import './ludo/ludo.css'
 
+// Convert a finished move's destination into SVG board coordinates (for impact FX)
+function getMoveImpactCoords(lastMove) {
+  if (!lastMove) return null
+  if (lastMove.toPos === HOME_POS) {
+    return { x: 375, y: 375 }
+  }
+  if (lastMove.toPos >= 0 && lastMove.toPos <= 50) {
+    const startIdx = COLOR_CONFIG[lastMove.color]?.startTrackIdx
+    if (startIdx == null) return null
+    const cell = COMMON_TRACK[(startIdx + lastMove.toPos) % 52]
+    if (!cell) return null
+    return { x: cell.c * 50 + 25, y: cell.r * 50 + 25 }
+  }
+  return null
+}
+
 // Placeholder shown when a board color has no player in this session
 function EmptyColorPanel({ color }) {
   const cfg = COLOR_CONFIG[color]
@@ -52,6 +70,7 @@ function EmptyColorPanel({ color }) {
 
 export default function Ludo() {
   const reduceMotion = useReducedMotion()
+  const shakeControls = useAnimationControls()
 
   // ── Settings & Stats State ──────────────────────────────────────────
   const [settings, setSettings] = useState(() => loadSettings())
@@ -73,6 +92,7 @@ export default function Ludo() {
   // ── UI / Animation State ────────────────────────────────────────────
   const [isRolling, setIsRolling] = useState(false)
   const [animatingToken, setAnimatingToken] = useState(null)
+  const [boardFx, setBoardFx] = useState(null)
   const [banner, setBanner] = useState(null)
   const [timerSeconds, setTimerSeconds] = useState(null)
 
@@ -210,7 +230,8 @@ export default function Ludo() {
 
   const announceMoveResult = useCallback(
     (finishedState) => {
-      const captured = finishedState.lastMove?.captured
+      const lastMove = finishedState.lastMove
+      const captured = lastMove?.captured
       if (captured) {
         const label =
           captured.count > 1
@@ -219,13 +240,47 @@ export default function Ludo() {
         showBanner(label, 'success')
         ludoAudio.capture()
         ludoHaptics.capture()
-      } else if (finishedState.lastMove?.reachedHome) {
+
+        if (!reduceMotion) {
+          const coords = getMoveImpactCoords(lastMove)
+          if (coords) {
+            setBoardFx({
+              id: Date.now(),
+              kind: 'capture',
+              x: coords.x,
+              y: coords.y,
+              colorHex: COLOR_CONFIG[captured.color]?.hex,
+            })
+            schedule(() => setBoardFx(null), 720)
+          }
+          shakeControls.start({
+            x: [0, -8, 8, -5, 5, -2, 0],
+            y: [0, 4, -4, 2, -2, 0],
+            transition: { duration: 0.42, ease: 'easeInOut' },
+          })
+        }
+      } else if (lastMove?.reachedHome) {
         showBanner('Pion masuk ke Home! Bonus lemparan', 'success')
         ludoAudio.home()
         ludoHaptics.home()
+
+        if (!reduceMotion) {
+          setBoardFx({
+            id: Date.now(),
+            kind: 'home',
+            x: 375,
+            y: 375,
+            colorHex: COLOR_CONFIG[lastMove.color]?.hex,
+          })
+          schedule(() => setBoardFx(null), 750)
+          shakeControls.start({
+            scale: [1, 1.022, 0.992, 1],
+            transition: { duration: 0.36, ease: 'easeOut' },
+          })
+        }
       }
     },
-    [showBanner]
+    [reduceMotion, schedule, shakeControls, showBanner]
   )
 
   // Select Token Move Action
@@ -444,6 +499,7 @@ export default function Ludo() {
       clearSavedGame()
       setIsRolling(false)
       setAnimatingToken(null)
+      setBoardFx(null)
       const newState = createInitialState({
         mode,
         playerCount,
@@ -468,6 +524,7 @@ export default function Ludo() {
     clearSavedGame()
     setIsRolling(false)
     setAnimatingToken(null)
+    setBoardFx(null)
     setState((prev) =>
       createInitialState({
         mode: prev.mode,
@@ -525,6 +582,7 @@ export default function Ludo() {
         isActive={isActive}
         phase={state.phase}
         currentDice={state.currentDice}
+        rollSeq={state.stats.totalRolls}
         isRolling={isRolling}
         timerSeconds={isActive ? timerSeconds : null}
         onRoll={handleRollDice}
@@ -535,10 +593,22 @@ export default function Ludo() {
   return (
     <main className="ludo-screen relative min-h-[100svh] w-full text-slate-100">
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute top-1/4 -left-40 h-96 w-96 rounded-full bg-red-600/15 blur-[120px]" />
-        <div className="absolute top-1/4 -right-40 h-96 w-96 rounded-full bg-emerald-600/15 blur-[120px]" />
-        <div className="absolute bottom-1/4 -right-40 h-96 w-96 rounded-full bg-amber-600/15 blur-[120px]" />
-        <div className="absolute bottom-1/4 -left-40 h-96 w-96 rounded-full bg-blue-600/15 blur-[120px]" />
+        {[
+          { color: 'red', cls: 'top-1/4 -left-40 bg-red-600' },
+          { color: 'green', cls: 'top-1/4 -right-40 bg-emerald-600' },
+          { color: 'yellow', cls: 'bottom-1/4 -right-40 bg-amber-600' },
+          { color: 'blue', cls: 'bottom-1/4 -left-40 bg-blue-600' },
+        ].map((orb) => {
+          const isActiveOrb = activePlayer?.color === orb.color && state.phase !== GAME_PHASES.GAME_OVER
+          return (
+            <div
+              key={orb.color}
+              className={`absolute h-96 w-96 rounded-full blur-[120px] transition-opacity duration-500 ${orb.cls} ${
+                isActiveOrb ? 'opacity-30' : 'opacity-10'
+              }`}
+            />
+          )
+        })}
       </div>
 
       <div className="ludo-shell relative mx-auto flex w-full max-w-[560px] flex-col items-stretch gap-2 px-3 pt-20 pb-8">
@@ -595,15 +665,16 @@ export default function Ludo() {
             {banner ? (
               <motion.div
                 key={banner.id}
-                initial={{ opacity: 0, y: -6, scale: 0.95 }}
+                initial={{ opacity: 0, y: -8, scale: 0.84 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -4, scale: 0.95 }}
-                className={`max-w-full truncate rounded-full border px-3 py-1 text-xs font-bold shadow-md ${
+                exit={{ opacity: 0, y: -4, scale: 0.94 }}
+                transition={{ type: 'spring', stiffness: 440, damping: 22 }}
+                className={`max-w-full truncate rounded-full border px-3.5 py-1 text-xs font-bold shadow-lg backdrop-blur ${
                   banner.type === 'success'
-                    ? 'border-emerald-400/40 bg-emerald-500/20 text-emerald-200'
+                    ? 'border-emerald-400/50 bg-emerald-500/25 text-emerald-100 shadow-emerald-500/25'
                     : banner.type === 'warning'
-                    ? 'border-red-400/40 bg-red-500/20 text-red-200'
-                    : 'border-white/15 bg-slate-800 text-slate-200'
+                    ? 'border-red-400/50 bg-red-500/25 text-red-100 shadow-red-500/25'
+                    : 'border-white/15 bg-slate-800/90 text-slate-200'
                 }`}
               >
                 {banner.text}
@@ -629,13 +700,15 @@ export default function Ludo() {
         </div>
 
         {/* ── The 15x15 SVG Ludo Board ── */}
-        <div className="ludo-board-stage">
+        <motion.div animate={shakeControls} className="ludo-board-stage">
           <LudoBoard
             state={state}
             animatingToken={animatingToken}
+            boardFx={boardFx}
+            reduceMotion={reduceMotion}
             onSelectToken={handleSelectToken}
           />
-        </div>
+        </motion.div>
 
         {/* ── Bottom Player Panels (Blue & Yellow) ── */}
         <div className="grid w-full shrink-0 grid-cols-2 gap-2">

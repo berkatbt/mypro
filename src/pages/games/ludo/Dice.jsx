@@ -65,27 +65,39 @@ export function DiceFaces({ value }) {
 
 export default function Dice({
   value,
+  rollSeq = 0,
   isRolling = false,
   isWaiting = false,
   disabled = false,
   onRoll,
 }) {
+  const isSix = value === 6 && !isRolling
+
   return (
-    <button
-      type="button"
-      onClick={onRoll}
-      disabled={disabled || isRolling}
-      aria-label="Lempar Dadu"
-      className={`ludo-dice-box ${isRolling ? 'ludo-dice-rolling' : ''} ${
-        isWaiting ? 'ludo-dice-waiting' : ''
-      }`}
-    >
-      <div
-        key={value ?? 'none'}
-        className={`h-full w-full ${value != null && !isRolling ? 'ludo-dice-result' : ''}`}
+    <div className="relative inline-flex items-center justify-center">
+      {value != null && !isRolling && (
+        <span
+          key={`sw-${rollSeq}`}
+          aria-hidden="true"
+          className={`ludo-dice-shockwave ${isSix ? 'ludo-dice-shockwave-gold' : ''}`}
+        />
+      )}
+      <button
+        type="button"
+        onClick={onRoll}
+        disabled={disabled || isRolling}
+        aria-label="Lempar Dadu"
+        className={`ludo-dice-box ${isRolling ? 'ludo-dice-rolling' : ''} ${
+          isWaiting ? 'ludo-dice-waiting' : ''
+        } ${isSix ? 'ludo-dice-six' : ''}`}
       >
-        <DiceFaces value={value} />
-      </div>
-    </button>
+        <div
+          key={`${rollSeq}-${value ?? 'none'}`}
+          className={`h-full w-full ${value != null && !isRolling ? 'ludo-dice-result' : ''}`}
+        >
+          <DiceFaces value={value} />
+        </div>
+      </button>
+    </div>
   )
 }

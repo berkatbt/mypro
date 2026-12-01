@@ -8,6 +8,7 @@ export default function PlayerPanel({
   isActive = false,
   phase,
   currentDice,
+  rollSeq = 0,
   isRolling = false,
   timerSeconds = null,
   onRoll,
@@ -59,10 +60,10 @@ export default function PlayerPanel({
               const isHome = idx < player.tokensAtHome
               return (
                 <span
-                  key={idx}
+                  key={`${idx}-${isHome ? 'home' : 'out'}`}
                   className={`h-2 w-2 rounded-full border transition-all ${
                     isHome
-                      ? 'border-amber-400 bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.8)]'
+                      ? 'ludo-home-dot-pop border-amber-400 bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.9)]'
                       : 'border-white/20 bg-white/5'
                   }`}
                 />
@@ -85,6 +86,7 @@ export default function PlayerPanel({
           )}
           <Dice
             value={currentDice}
+            rollSeq={rollSeq}
             isRolling={isRolling}
             isWaiting={canRoll}
             disabled={!canRoll}

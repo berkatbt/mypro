@@ -364,8 +364,13 @@ export default function BlockBlast() {
             : HAPTIC.clear
       )
 
-      if (simulated.linesCleared >= 3 && !reduceMotion) {
-        const distance = TIMING.shakeDistance * Math.min(simulated.linesCleared - 2, 2)
+      if ((simulated.linesCleared >= 2 || result.streak >= 3 || simulated.isAllClear) && !reduceMotion) {
+        const multiplier = simulated.isAllClear
+          ? 2.2
+          : simulated.linesCleared >= 3
+            ? Math.min(simulated.linesCleared - 2, 2)
+            : 0.6
+        const distance = TIMING.shakeDistance * multiplier
         shakeControls.start({
           x: [0, -distance, distance, -distance * 0.6, distance * 0.6, 0],
           y: [0, distance * 0.4, -distance * 0.4, distance * 0.2, 0],
@@ -394,7 +399,13 @@ export default function BlockBlast() {
         { r: startRow, c: startCol },
         TIMING.clearStaggerMs
       )
-      setClearFx({ cells })
+      setClearFx({
+        cells,
+        rowsToClear: simulated.rowsToClear,
+        colsToClear: simulated.colsToClear,
+        origin: { r: startRow, c: startCol },
+        perfect: simulated.isAllClear,
+      })
 
       const sweep = maxClearDelay(cells) + TIMING.clearDurationMs + 40
       schedule(() => {
@@ -817,6 +828,7 @@ export default function BlockBlast() {
               preview={previewCells}
               highlight={previewLines}
               clearFx={clearFx}
+              streak={streak}
               boardRef={boardRef}
               reduceMotion={reduceMotion}
             />

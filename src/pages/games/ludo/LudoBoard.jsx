@@ -71,6 +71,16 @@ function StartArrow({ direction }) {
 // Rotation per color so home-column chevrons point toward the center
 const HOME_COLUMN_ANGLE = { red: 0, green: 90, yellow: 180, blue: 270 }
 
+// Deterministic 8-way radial sparks for capture & home arrival bursts
+const BOARD_FX_SPARKS = Array.from({ length: 8 }, (_, idx) => {
+  const angle = (idx * Math.PI) / 4
+  return {
+    id: idx,
+    dx: `${Math.round(Math.cos(angle) * 44)}px`,
+    dy: `${Math.round(Math.sin(angle) * 44)}px`,
+  }
+})
+
 // Glossy Pawn Component
 export function LudoPawn({
   token,
@@ -198,6 +208,8 @@ export function LudoPawn({
 export default function LudoBoard({
   state,
   animatingToken = null, // { playerId, tokenId, currentPos, hopIndex }
+  boardFx = null, // { id, kind: 'capture' | 'home', x, y, colorHex }
+  reduceMotion = false,
   onSelectToken,
 }) {
   const { players, activePlayerIndex, phase, legalMoves } = state
@@ -205,6 +217,13 @@ export default function LudoBoard({
   const isHumanTurn = activePlayer && !activePlayer.isBot
   const canSelect =
     isHumanTurn && (phase === GAME_PHASES.WAIT_SELECT || phase === GAME_PHASES.AUTO_MOVE)
+  const activeInHomeCol = Boolean(
+    activePlayer?.tokens.some((t) => t.pos >= 51 && t.pos <= 55)
+  )
+  const boardGlowClass =
+    activePlayer && phase !== GAME_PHASES.GAME_OVER && !reduceMotion
+      ? `ludo-board-glow-${activePlayer.color}`
+      : ''
 
   // Calculate coordinates & cluster offsets for all tokens on the board
   const tokenVisuals = useMemo(() => {
@@ -332,7 +351,7 @@ export default function LudoBoard({
   }, [players, animatingToken])
 
   return (
-    <div className="ludo-board-wrapper">
+    <div className={`ludo-board-wrapper ${boardGlowClass}`}>
       <svg
         viewBox="-18 -18 786 786"
         className="ludo-board-svg select-none"
@@ -491,32 +510,47 @@ export default function LudoBoard({
         })}
 
         {/* ── Home Columns (5 Colored Cells per Color) ── */}
-        {Object.entries(HOME_COLUMNS).map(([color, cells]) => (
-          <g key={`home-col-${color}`}>
-            {cells.map((cell, i) => {
-              const cx = cell.c * CELL_SIZE + CELL_SIZE / 2
-              const cy = cell.r * CELL_SIZE + CELL_SIZE / 2
-              return (
-                <g key={`${color}-col-${i}`}>
-                  <rect
-                    x={cell.c * CELL_SIZE}
-                    y={cell.r * CELL_SIZE}
-                    width={CELL_SIZE}
-                    height={CELL_SIZE}
-                    fill={COLOR_CONFIG[color].hex}
-                    stroke={COLOR_CONFIG[color].accentHex}
-                    strokeWidth="1.2"
-                  />
-                  <g
-                    transform={`translate(${cx}, ${cy}) rotate(${HOME_COLUMN_ANGLE[color]})`}
-                  >
-                    <polygon points="-4.5,-4 4,0 -4.5,4" fill="#ffffff" opacity="0.9" />
+        {Object.entries(HOME_COLUMNS).map(([color, cells]) => {
+          const isHomeApproach =
+            activeInHomeCol && activePlayer?.color === color && !reduceMotion
+          return (
+            <g key={`home-col-${color}`}>
+              {cells.map((cell, i) => {
+                const cx = cell.c * CELL_SIZE + CELL_SIZE / 2
+                const cy = cell.r * CELL_SIZE + CELL_SIZE / 2
+                return (
+                  <g key={`${color}-col-${i}`}>
+                    <rect
+                      x={cell.c * CELL_SIZE}
+                      y={cell.r * CELL_SIZE}
+                      width={CELL_SIZE}
+                      height={CELL_SIZE}
+                      fill={COLOR_CONFIG[color].hex}
+                      stroke={COLOR_CONFIG[color].accentHex}
+                      strokeWidth="1.2"
+                    />
+                    {isHomeApproach && (
+                      <rect
+                        x={cell.c * CELL_SIZE + 2}
+                        y={cell.r * CELL_SIZE + 2}
+                        width={CELL_SIZE - 4}
+                        height={CELL_SIZE - 4}
+                        fill="#ffffff"
+                        className="ludo-home-col-pulse"
+                        style={{ animationDelay: `${i * 110}ms`, pointerEvents: 'none' }}
+                      />
+                    )}
+                    <g
+                      transform={`translate(${cx}, ${cy}) rotate(${HOME_COLUMN_ANGLE[color]})`}
+                    >
+                      <polygon points="-4.5,-4 4,0 -4.5,4" fill="#ffffff" opacity="0.9" />
+                    </g>
                   </g>
-                </g>
-              )
-            })}
-          </g>
-        ))}
+                )
+              })}
+            </g>
+          )
+        })}
 
         {/* ── Center 3x3 Home Area (x: 300..450, y: 300..450) ── */}
         <g>
@@ -604,6 +638,52 @@ export default function LudoBoard({
             />
           )
         })}
+        {/* ── Capture & Home Arrival Shockwave Overlay ── */}
+        {boardFx && !reduceMotion && (
+          <g
+            key={boardFx.id}
+            transform={`translate(${boardFx.x}, ${boardFx.y})`}
+            style={{ pointerEvents: 'none' }}
+          >
+            <circle
+              cx="0"
+              cy="0"
+              r="24"
+              fill={boardFx.kind === 'home' ? '#fbbf24' : '#ffffff'}
+              className="ludo-fx-core"
+            />
+            <circle
+              cx="0"
+              cy="0"
+              r="26"
+              fill="none"
+              stroke={boardFx.kind === 'home' ? '#fbbf24' : boardFx.colorHex || '#ef4444'}
+              className="ludo-fx-ring"
+            />
+            <circle
+              cx="0"
+              cy="0"
+              r="26"
+              fill="none"
+              stroke="#ffffff"
+              className="ludo-fx-ring-delayed"
+            />
+            {BOARD_FX_SPARKS.map((spark) => (
+              <circle
+                key={spark.id}
+                cx="0"
+                cy="0"
+                r="4.5"
+                fill={boardFx.kind === 'home' ? '#fde047' : '#ffffff'}
+                className="ludo-fx-spark"
+                style={{
+                  '--spark-dx': spark.dx,
+                  '--spark-dy': spark.dy,
+                }}
+              />
+            ))}
+          </g>
+        )}
       </svg>
     </div>
   )
