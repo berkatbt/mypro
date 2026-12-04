@@ -46,7 +46,7 @@ function App() {
     const message = `
 ╔═══════════════════════════════════════════════════╗
 ║                                                   ║
-║   👋 Hey there, curious developer!               ║
+║   👋 Hey there, curious developer!                ║
 ║                                                   ║
 ║   Thanks for checking out my portfolio's code!   ║
 ║   I see you're a person of culture 🧐           ║

@@ -14,6 +14,11 @@ import {
   Users,
   Bot,
   HelpCircle,
+  Dices,
+  Play,
+  Swords,
+  Star,
+  Home,
 } from 'lucide-react'
 import { COLOR_CONFIG, COLORS } from './constants'
 
@@ -34,16 +39,18 @@ export function SetupModal({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
       <motion.div
         initial={{ opacity: 0, scale: 0.9, y: 12 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 8 }}
-        className="relative w-full max-w-md rounded-3xl border border-white/15 bg-slate-900/95 p-6 shadow-2xl backdrop-blur-xl text-white max-h-[92vh] overflow-y-auto"
+        className="relative max-h-[92vh] w-full max-w-md overflow-y-auto rounded-3xl border border-white/15 bg-[#0e142b]/95 p-6 text-white shadow-2xl backdrop-blur-xl"
       >
         <div className="flex items-center justify-between border-b border-white/10 pb-4">
-          <div className="flex items-center gap-2.5">
-            <span className="text-2xl">🎲</span>
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl border border-indigo-400/30 bg-indigo-500/15 text-indigo-300">
+              <Dices size={20} />
+            </span>
             <div>
               <h2 className="text-lg font-bold tracking-tight">Mulai Permainan Baru</h2>
               <p className="text-xs text-slate-400">Pilih mode dan aturan permainan</p>
@@ -144,11 +151,11 @@ export function SetupModal({
                     }`}
                   >
                     <span
-                      className="h-6 w-6 rounded-full flex items-center justify-center text-xs text-white font-bold shadow"
-                      style={{ backgroundColor: cfg.hex }}
-                    >
-                      {cfg.symbol}
-                    </span>
+                      className="h-6 w-6 rounded-full ring-2 ring-white/25 shadow"
+                      style={{
+                        background: `linear-gradient(145deg, ${cfg.hex}, ${cfg.accentHex})`,
+                      }}
+                    />
                     <span className="text-[11px] font-semibold">{cfg.name}</span>
                   </button>
                 )
@@ -196,9 +203,10 @@ export function SetupModal({
                 botDifficulty,
               })
             }}
-            className="w-full mt-2 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-orange-500/20 transition-all hover:scale-[1.02] active:scale-[0.98]"
+            className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-500 via-violet-500 to-purple-500 py-3.5 text-sm font-bold text-white shadow-lg shadow-indigo-500/25 transition-all hover:scale-[1.02] hover:brightness-110 active:scale-[0.98]"
           >
-            Mulai Main 🎲
+            <Play size={15} className="fill-current" />
+            Mulai Main
           </button>
         </div>
       </motion.div>
@@ -211,16 +219,16 @@ export function HelpModal({ isOpen, onClose }) {
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
       <motion.div
         initial={{ opacity: 0, scale: 0.9, y: 12 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 8 }}
-        className="relative w-full max-w-lg rounded-3xl border border-white/15 bg-slate-900/95 p-6 shadow-2xl backdrop-blur-xl text-white max-h-[85vh] overflow-y-auto"
+        className="relative max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-white/15 bg-[#0e142b]/95 p-6 text-white shadow-2xl backdrop-blur-xl"
       >
         <div className="flex items-center justify-between border-b border-white/10 pb-4">
-          <div className="flex items-center gap-2">
-            <HelpCircle size={20} className="text-amber-400" />
+          <div className="flex items-center gap-2.5">
+            <HelpCircle size={20} className="text-indigo-300" />
             <h2 className="text-lg font-bold">Panduan & Aturan Ludo</h2>
           </div>
           <button
@@ -231,44 +239,56 @@ export function HelpModal({ isOpen, onClose }) {
           </button>
         </div>
 
-        <div className="mt-4 space-y-3.5 text-xs text-slate-300 leading-relaxed">
-          <div className="rounded-xl border border-white/10 bg-white/5 p-3">
-            <h3 className="font-bold text-amber-300">🎲 Dadu Angka 6</h3>
+        <div className="mt-4 space-y-3 text-xs leading-relaxed text-slate-300">
+          <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3">
+            <h3 className="flex items-center gap-2 font-bold text-amber-300">
+              <Dices size={15} /> Dadu Angka 6
+            </h3>
             <p className="mt-1">
               Angka 6 dapat mengeluarkan pion dari base ke kotak start, atau memajukan pion di lintasan sebanyak 6 langkah. Pemain mendapat lemparan dadu tambahan. <strong>Tiga kali angka 6 berturut-turut akan membatalkan giliran!</strong>
             </p>
           </div>
 
-          <div className="rounded-xl border border-white/10 bg-white/5 p-3">
-            <h3 className="font-bold text-red-400">⚔️ Menangkap Pion Lawan (Capture)</h3>
+          <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3">
+            <h3 className="flex items-center gap-2 font-bold text-rose-400">
+              <Swords size={15} /> Menangkap Pion Lawan (Capture)
+            </h3>
             <p className="mt-1">
               Mendarat persis di sel yang ditempati pion lawan akan memulangkan pion tersebut kembali ke basenya. Berhasil menangkap memberi <strong>lemparan bonus</strong>!
             </p>
           </div>
 
-          <div className="rounded-xl border border-white/10 bg-white/5 p-3">
-            <h3 className="font-bold text-emerald-300">★ Kotak Aman (Safe Squares)</h3>
+          <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3">
+            <h3 className="flex items-center gap-2 font-bold text-emerald-300">
+              <Star size={15} /> Kotak Aman (Safe Squares)
+            </h3>
             <p className="mt-1">
-              Ada 8 kotak aman di lintasan: 4 kotak start warna dan 4 kotak bertanda bintang (★). Di kotak aman, pion berbeda warna dapat berbagi sel tanpa bisa ditangkap.
+              Ada 8 kotak aman di lintasan: 4 kotak start warna dan 4 kotak bertanda bintang. Di kotak aman, pion berbeda warna dapat berbagi sel tanpa bisa ditangkap.
             </p>
           </div>
 
-          <div className="rounded-xl border border-white/10 bg-white/5 p-3">
-            <h3 className="font-bold text-cyan-300">🏠 Masuk Home & Angka Pas</h3>
+          <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3">
+            <h3 className="flex items-center gap-2 font-bold text-cyan-300">
+              <Home size={15} /> Masuk Home & Angka Pas
+            </h3>
             <p className="mt-1">
               Untuk memasukkan pion ke Home di pusat papan, diperlukan <strong>angka dadu yang pas</strong>. Setiap pion yang berhasil masuk ke Home memberikan lemparan bonus.
             </p>
           </div>
 
-          <div className="rounded-xl border border-white/10 bg-white/5 p-3">
-            <h3 className="font-bold text-purple-300">🛡️ Blokade (Opsional)</h3>
+          <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3">
+            <h3 className="flex items-center gap-2 font-bold text-indigo-300">
+              <Shield size={15} /> Blokade (Opsional)
+            </h3>
             <p className="mt-1">
               Jika aturan blokade diaktifkan di Pengaturan, dua pion sewarna di satu kotak membentuk dinding yang tidak bisa dilewati atau disinggahi oleh pion lawan.
             </p>
           </div>
 
-          <div className="rounded-xl border border-white/10 bg-white/5 p-3">
-            <h3 className="font-bold text-amber-300">👑 Penentuan Pemenang</h3>
+          <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3">
+            <h3 className="flex items-center gap-2 font-bold text-amber-300">
+              <Crown size={15} /> Penentuan Pemenang
+            </h3>
             <p className="mt-1">
               Pemain pertama yang berhasil membawa <strong>keempat pionnya</strong> ke Home keluar sebagai pemenang juara 1!
             </p>
@@ -277,7 +297,7 @@ export function HelpModal({ isOpen, onClose }) {
 
         <button
           onClick={onClose}
-          className="w-full mt-5 rounded-xl bg-white/10 py-2.5 text-xs font-bold text-white transition-colors hover:bg-white/20"
+          className="mt-5 w-full rounded-xl bg-white/10 py-2.5 text-xs font-bold text-white transition-colors hover:bg-white/20"
         >
           Mengerti & Tutup
         </button>
@@ -298,12 +318,12 @@ export function SettingsModal({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
       <motion.div
         initial={{ opacity: 0, scale: 0.9, y: 12 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 8 }}
-        className="relative w-full max-w-sm rounded-3xl border border-white/15 bg-slate-900/95 p-6 shadow-2xl backdrop-blur-xl text-white"
+        className="relative w-full max-w-sm rounded-3xl border border-white/15 bg-[#0e142b]/95 p-6 text-white shadow-2xl backdrop-blur-xl"
       >
         <div className="flex items-center justify-between border-b border-white/10 pb-4">
           <h2 className="text-base font-bold">Pengaturan Game</h2>
@@ -470,13 +490,13 @@ export function GameOverModal({
     .filter(Boolean)
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
       <motion.div
         initial={{ opacity: 0, scale: 0.85, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        className="relative w-full max-w-sm rounded-3xl border border-amber-400/30 bg-slate-900/95 p-6 text-center shadow-2xl backdrop-blur-xl text-white"
+        className="relative w-full max-w-sm rounded-3xl border border-amber-400/30 bg-[#0e142b]/95 p-6 text-center text-white shadow-2xl backdrop-blur-xl"
       >
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 shadow-[0_0_24px_rgba(251,191,36,0.3)]">
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-amber-400/40 bg-amber-400/20 text-amber-300 shadow-[0_0_24px_rgba(251,191,36,0.3)]">
           <Trophy size={32} />
         </div>
 
@@ -485,7 +505,7 @@ export function GameOverModal({
         </span>
 
         <h2 className="mt-1 text-2xl font-black text-white">
-          {winnerPlayer.name} Menang! 🎉
+          {winnerPlayer.name} Menang!
         </h2>
 
         {/* Leaderboard Rankings */}
@@ -526,9 +546,10 @@ export function GameOverModal({
           <button
             type="button"
             onClick={onPlayAgain}
-            className="w-full rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 py-3 text-xs font-bold text-slate-950 shadow-lg shadow-orange-500/20 transition-all hover:scale-[1.02] active:scale-[0.98]"
+            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-500 via-violet-500 to-purple-500 py-3 text-xs font-bold text-white shadow-lg shadow-indigo-500/25 transition-all hover:scale-[1.02] hover:brightness-110 active:scale-[0.98]"
           >
-            Main Lagi 🎲
+            <RotateCcw size={15} />
+            Main Lagi
           </button>
           <button
             type="button"

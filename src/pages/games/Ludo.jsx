@@ -58,12 +58,15 @@ function getMoveImpactCoords(lastMove) {
 function EmptyColorPanel({ color }) {
   const cfg = COLOR_CONFIG[color]
   return (
-    <div className="flex items-center justify-center gap-1.5 rounded-2xl border border-dashed border-white/[0.07] bg-white/[0.02] px-3 py-2.5 text-[10px] font-semibold text-slate-600">
-      <span
-        className="h-2.5 w-2.5 rounded-full opacity-25"
-        style={{ backgroundColor: cfg.hex }}
-      />
-      {cfg.name} tidak dipakai
+    <div className="flex items-center justify-between gap-2 rounded-2xl border border-white/[0.06] bg-[#0b1022]/55 px-3 py-2.5 text-[11px] font-medium text-slate-500">
+      <div className="flex items-center gap-2">
+        <span
+          className="h-2.5 w-2.5 rounded-full opacity-35"
+          style={{ backgroundColor: cfg.hex }}
+        />
+        <span>{cfg.name}</span>
+      </div>
+      <span className="text-[10px] text-slate-600">Kosong</span>
     </div>
   )
 }
@@ -603,15 +606,15 @@ export default function Ludo() {
           return (
             <div
               key={orb.color}
-              className={`absolute h-96 w-96 rounded-full blur-[120px] transition-opacity duration-500 ${orb.cls} ${
-                isActiveOrb ? 'opacity-30' : 'opacity-10'
+              className={`absolute h-96 w-96 rounded-full blur-[130px] transition-opacity duration-500 ${orb.cls} ${
+                isActiveOrb ? 'opacity-20' : 'opacity-[0.06]'
               }`}
             />
           )
         })}
       </div>
 
-      <div className="ludo-shell relative mx-auto flex w-full max-w-[560px] flex-col items-stretch gap-2 px-3 pt-20 pb-8">
+      <div className="ludo-shell relative mx-auto flex min-h-[100svh] w-full max-w-[540px] flex-col items-stretch justify-center gap-2 px-3 pt-24 pb-6">
         {/* ── Top Header Navigation Bar ── */}
         <header className="relative z-30 flex w-full shrink-0 items-center justify-between gap-2">
           <Link

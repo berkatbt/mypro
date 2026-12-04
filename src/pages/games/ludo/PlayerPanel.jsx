@@ -22,24 +22,21 @@ export default function PlayerPanel({
       style={{
         '--glow-color': config.hex,
       }}
-      className={`relative flex items-center justify-between gap-2.5 rounded-2xl border px-3 py-2 transition-all duration-300 ${
+      className={`relative flex items-center justify-between gap-2 rounded-2xl border px-3 py-2 backdrop-blur-md transition-all duration-300 ${
         isActive
-          ? 'turn-ring-active border-white/80 bg-slate-900/90 shadow-lg'
-          : 'border-white/10 bg-slate-950/60 opacity-80'
+          ? 'turn-ring-active border-white/80 bg-[#131a3a]/95 shadow-lg'
+          : 'border-white/[0.08] bg-[#0b1024]/75 opacity-80'
       }`}
     >
       {/* Player Avatar & Info */}
-      <div className="flex items-center gap-2 min-w-0">
+      <div className="flex min-w-0 items-center gap-2.5">
         <div
-          className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-bold text-white shadow-md"
-          style={{ backgroundColor: config.hex }}
+          className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-xl font-bold text-white shadow-md ring-1 ring-white/25"
+          style={{
+            background: `linear-gradient(145deg, ${config.hex}, ${config.accentHex})`,
+          }}
         >
-          {player.isBot ? <Bot size={18} /> : <User size={18} />}
-          <span
-            className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-slate-900 text-[10px] text-white border border-white/30"
-          >
-            {config.symbol}
-          </span>
+          {player.isBot ? <Bot size={16} /> : <User size={16} />}
         </div>
 
         <div className="min-w-0 flex-1">
@@ -80,7 +77,7 @@ export default function PlayerPanel({
       {isActive ? (
         <div className="flex items-center gap-2">
           {timerSeconds !== null && timerSeconds > 0 && (
-            <span className="rounded-full bg-slate-800/80 px-2 py-0.5 text-[10px] font-bold text-amber-300 tabular-nums border border-amber-400/30">
+            <span className="rounded-full border border-amber-400/30 bg-slate-900/90 px-2 py-0.5 text-[10px] font-bold text-amber-300 tabular-nums">
               {timerSeconds}s
             </span>
           )}
@@ -94,9 +91,11 @@ export default function PlayerPanel({
           />
         </div>
       ) : (
-        <div className="h-10 w-10 opacity-30 flex items-center justify-center text-slate-500 text-xs">
-          {config.name}
-        </div>
+        <span
+          className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[10px] font-semibold text-slate-400"
+        >
+          {player.hasWon ? 'Selesai' : config.name}
+        </span>
       )}
     </div>
   )

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { motion, AnimatePresence, useScroll, useSpring } from "motion/react"
-import { Menu, X, Gamepad2, Volume2, VolumeX } from "lucide-react"
+import { Menu, X, Gamepad2 } from "lucide-react"
 import { Link, useLocation } from "react-router-dom"
 import { portfolioAudio } from "../../lib/portfolioAudio"
 
@@ -13,44 +13,9 @@ const links = [
   { label: "Contact", href: "#contact", route: "/" },
 ]
 
-function SoundToggleButton({ enabled, onToggle }) {
-  return (
-    <button
-      type="button"
-      onClick={onToggle}
-      onMouseEnter={() => portfolioAudio.hover()}
-      aria-label={enabled ? "Matikan efek suara" : "Aktifkan efek suara"}
-      title={enabled ? "Sound FX: ON" : "Sound FX: OFF"}
-      className={`group flex items-center gap-2 rounded-full border px-3 py-1.5 text-[11px] font-semibold tracking-wider uppercase transition-all duration-300 ${
-        enabled
-          ? "border-cyan-200/35 bg-white/[0.06] text-white shadow-[0_0_16px_rgba(165,243,252,0.16)] hover:border-cyan-200/60"
-          : "border-white/15 bg-white/[0.02] text-slate-400 hover:border-white/30 hover:text-white"
-      }`}
-    >
-      {enabled ? (
-        <>
-          <Volume2 size={14} className="text-cyan-200" />
-          <span className="flex h-3 items-end gap-[2px]" aria-hidden="true">
-            <span className="sound-bar h-full w-[2px] rounded-full bg-cyan-200" style={{ animationDelay: "0ms" }} />
-            <span className="sound-bar h-full w-[2px] rounded-full bg-white" style={{ animationDelay: "180ms" }} />
-            <span className="sound-bar h-full w-[2px] rounded-full bg-cyan-200" style={{ animationDelay: "320ms" }} />
-          </span>
-          <span className="hidden sm:inline">SFX</span>
-        </>
-      ) : (
-        <>
-          <VolumeX size={14} />
-          <span className="hidden sm:inline">Mute</span>
-        </>
-      )}
-    </button>
-  )
-}
-
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
-  const [soundEnabled, setSoundEnabled] = useState(() => portfolioAudio.isEnabled())
   const location = useLocation()
   const { scrollYProgress } = useScroll()
   const progress = useSpring(scrollYProgress, {
@@ -58,10 +23,6 @@ export default function Navbar() {
     damping: 30,
     restDelta: 0.001,
   })
-
-  useEffect(() => {
-    return portfolioAudio.subscribe((next) => setSoundEnabled(next))
-  }, [])
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 30)
@@ -153,31 +114,20 @@ export default function Navbar() {
               </Link>
             )
           })}
-
-          <SoundToggleButton
-            enabled={soundEnabled}
-            onToggle={() => portfolioAudio.toggle()}
-          />
         </div>
 
-        <div className="flex items-center gap-2 md:hidden">
-          <SoundToggleButton
-            enabled={soundEnabled}
-            onToggle={() => portfolioAudio.toggle()}
-          />
-          <button
-            type="button"
-            aria-label={open ? "Tutup menu" : "Buka menu"}
-            aria-expanded={open}
-            onClick={() => {
-              portfolioAudio.click()
-              setOpen(!open)
-            }}
-            className="rounded-lg p-2 text-white"
-          >
-            {open ? <X /> : <Menu />}
-          </button>
-        </div>
+        <button
+          type="button"
+          aria-label={open ? "Tutup menu" : "Buka menu"}
+          aria-expanded={open}
+          onClick={() => {
+            portfolioAudio.click()
+            setOpen(!open)
+          }}
+          className="rounded-lg p-2 text-white md:hidden"
+        >
+          {open ? <X /> : <Menu />}
+        </button>
       </nav>
 
       <motion.span

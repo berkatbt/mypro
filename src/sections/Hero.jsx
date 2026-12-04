@@ -29,31 +29,6 @@ export default function Hero() {
         id="home"
         className="relative z-10 flex min-h-screen items-center justify-center overflow-hidden bg-[#000000] px-5 py-20"
       >
-        {/* Ambient radial core + pulsing shockwave rings */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(165,243,252,0.08)_0%,rgba(255,255,255,0.03)_30%,transparent_65%)]"
-        />
-
-        {!reduceMotion && (
-          <div
-            aria-hidden="true"
-            data-no-cursor
-            className="pointer-events-none absolute inset-0 flex items-center justify-center"
-          >
-            <div className="cyber-ring-pulse h-[280px] w-[280px] rounded-full border border-cyan-200/20 sm:h-[420px] sm:w-[420px]" />
-            <div
-              className="cyber-ring-pulse absolute h-[340px] w-[340px] rounded-full border border-white/10 sm:h-[520px] sm:w-[520px]"
-              style={{ animationDelay: "1.7s" }}
-            />
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 60, repeat: Infinity, ease: "linear" }}
-              className="absolute h-[300px] w-[300px] rounded-full border border-dashed border-white/[0.08] sm:h-[460px] sm:w-[460px]"
-            />
-          </div>
-        )}
-
         {/* Top HUD Status Pill */}
         <motion.div
           initial={reduceMotion ? false : { opacity: 0, y: -12 }}
@@ -80,7 +55,13 @@ export default function Hero() {
           onContextMenu={(event) => event.preventDefault()}
           draggable="false"
           aria-label="Animasi logo Berkat"
-          className="relative z-10 mx-auto max-h-[72vh] w-full max-w-3xl object-contain brightness-75 drop-shadow-[0_0_45px_rgba(255,255,255,0.12)]"
+          style={{
+            WebkitMaskImage:
+              "radial-gradient(ellipse 92% 92% at 50% 50%, #000 82%, transparent 100%)",
+            maskImage:
+              "radial-gradient(ellipse 92% 92% at 50% 50%, #000 82%, transparent 100%)",
+          }}
+          className="relative z-10 mx-auto max-h-[72vh] w-full max-w-3xl object-contain brightness-75 mix-blend-screen"
         />
 
         <motion.a

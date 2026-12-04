@@ -81,6 +81,50 @@ const BOARD_FX_SPARKS = Array.from({ length: 8 }, (_, idx) => {
   }
 })
 
+// Crisp vector emblem on pawn head for color-blind accessibility (no text glyphs/stickers)
+function PawnEmblem({ color }) {
+  switch (color) {
+    case 'red':
+      return (
+        <path
+          d="M 0,-4 L 1.1,-1.3 L 4,-1 L 1.8,1 L 2.5,3.8 L 0,2.2 L -2.5,3.8 L -1.8,1 L -4,-1 L -1.1,-1.3 Z"
+          fill="#ffffff"
+          opacity="0.92"
+          style={{ pointerEvents: 'none' }}
+        />
+      )
+    case 'green':
+      return (
+        <polygon
+          points="0,-3.8 3.6,0 0,3.8 -3.6,0"
+          fill="#ffffff"
+          opacity="0.92"
+          style={{ pointerEvents: 'none' }}
+        />
+      )
+    case 'yellow':
+      return (
+        <circle
+          cx="0"
+          cy="0"
+          r="2.8"
+          fill="#ffffff"
+          opacity="0.92"
+          style={{ pointerEvents: 'none' }}
+        />
+      )
+    default:
+      return (
+        <polygon
+          points="0,-3.6 3.5,3 -3.5,3"
+          fill="#ffffff"
+          opacity="0.92"
+          style={{ pointerEvents: 'none' }}
+        />
+      )
+  }
+}
+
 // Glossy Pawn Component
 export function LudoPawn({
   token,
@@ -177,18 +221,10 @@ export function LudoPawn({
         fill={`url(#pawnHeadGrad-${player.color})`}
       />
 
-      {/* Color-blind Accessible Symbol on Head */}
-      <text
-        x="0"
-        y="-11"
-        textAnchor="middle"
-        fontSize="7.5"
-        fontWeight="bold"
-        fill="#ffffff"
-        style={{ pointerEvents: 'none' }}
-      >
-        {config.symbol}
-      </text>
+      {/* Color-blind Accessible Vector Emblem on Head */}
+      <g transform="translate(0, -13)">
+        <PawnEmblem color={player.color} />
+      </g>
 
       {/* 3D Highlight Gloss */}
       <ellipse
@@ -402,10 +438,19 @@ export default function LudoBoard({
           ))}
         </defs>
 
-        {/* ── Wooden frame + parchment field ── */}
-        <rect x="-18" y="-18" width="786" height="786" rx="26" fill="#4a2c14" />
-        <rect x="-8" y="-8" width="766" height="766" rx="18" fill="#c9a36a" />
-        <rect x="0" y="0" width="750" height="750" fill="#f7f1e4" />
+        {/* ── Obsidian cosmic frame + dark arena field ── */}
+        <rect
+          x="-18"
+          y="-18"
+          width="786"
+          height="786"
+          rx="28"
+          fill="#090e20"
+          stroke="#26335e"
+          strokeWidth="2"
+        />
+        <rect x="-8" y="-8" width="766" height="766" rx="20" fill="#172145" />
+        <rect x="0" y="0" width="750" height="750" rx="12" fill="#0f1730" />
 
         {/* ── Base Areas (Four 6x6 Corners) ── */}
         {[
@@ -421,14 +466,18 @@ export default function LudoBoard({
               width="300"
               height="300"
               fill={COLOR_CONFIG[base.color].hex}
+              fillOpacity="0.88"
             />
             <rect
-              x={base.x + 28}
-              y={base.y + 28}
-              width="244"
-              height="244"
+              x={base.x + 26}
+              y={base.y + 26}
+              width="248"
+              height="248"
               rx="28"
-              fill="#fffaf3"
+              fill="#0b1024"
+              stroke="#ffffff"
+              strokeOpacity="0.16"
+              strokeWidth="1.5"
             />
             {BASE_SLOTS[base.color].map((slot, i) => (
               <circle
@@ -436,9 +485,10 @@ export default function LudoBoard({
                 cx={slot.c * CELL_SIZE}
                 cy={slot.r * CELL_SIZE}
                 r="24"
-                fill={COLOR_CONFIG[base.color].bgHex}
+                fill={COLOR_CONFIG[base.color].hex}
+                fillOpacity="0.16"
                 stroke={COLOR_CONFIG[base.color].hex}
-                strokeWidth="3"
+                strokeWidth="2.8"
               />
             ))}
           </g>
@@ -452,7 +502,7 @@ export default function LudoBoard({
           const isBlueStart = idx === 39
           const isStar = STAR_TRACK_INDICES.includes(idx)
 
-          let fillColor = '#fffdf8'
+          let fillColor = isStar ? '#231e1b' : '#161f3d'
           let hasStartArrow = false
           let arrowColor = '#ffffff'
           let arrowDir = 'right'
@@ -486,16 +536,16 @@ export default function LudoBoard({
                 width={CELL_SIZE}
                 height={CELL_SIZE}
                 fill={fillColor}
-                stroke="#e4d3b0"
+                stroke="#25335c"
                 strokeWidth="1.4"
               />
               {/* Star on Safe Square */}
               {isStar && (
                 <path
                   d={STAR_PATH}
-                  transform={`translate(${cx}, ${cy})`}
-                  fill="#f59e0b"
-                  stroke="#7c4a12"
+                  transform={`translate(${cx}, ${cy}) scale(1.1)`}
+                  fill="#fbbf24"
+                  stroke="#92400e"
                   strokeWidth="1"
                 />
               )}
@@ -526,8 +576,9 @@ export default function LudoBoard({
                       width={CELL_SIZE}
                       height={CELL_SIZE}
                       fill={COLOR_CONFIG[color].hex}
-                      stroke={COLOR_CONFIG[color].accentHex}
-                      strokeWidth="1.2"
+                      fillOpacity="0.88"
+                      stroke="#0b1024"
+                      strokeWidth="1.4"
                     />
                     {isHomeApproach && (
                       <rect
@@ -558,49 +609,49 @@ export default function LudoBoard({
           <polygon
             points="300,300 300,450 375,375"
             fill={COLOR_CONFIG.red.hex}
-            stroke="#0f172a"
-            strokeWidth="1.5"
+            stroke="#0b1024"
+            strokeWidth="2"
           />
           {/* Green Top Triangle */}
           <polygon
             points="300,300 450,300 375,375"
             fill={COLOR_CONFIG.green.hex}
-            stroke="#0f172a"
-            strokeWidth="1.5"
+            stroke="#0b1024"
+            strokeWidth="2"
           />
           {/* Yellow Right Triangle */}
           <polygon
             points="450,300 450,450 375,375"
             fill={COLOR_CONFIG.yellow.hex}
-            stroke="#0f172a"
-            strokeWidth="1.5"
+            stroke="#0b1024"
+            strokeWidth="2"
           />
           {/* Blue Bottom Triangle */}
           <polygon
             points="300,450 450,450 375,375"
             fill={COLOR_CONFIG.blue.hex}
-            stroke="#0f172a"
-            strokeWidth="1.5"
+            stroke="#0b1024"
+            strokeWidth="2"
           />
-          {/* Center Trophy / Emblem */}
+          {/* Center Obsidian-Gold Medallion + Vector Crown */}
           <circle
             cx="375"
             cy="375"
-            r="18"
-            fill="#ffffff"
-            stroke="#f59e0b"
+            r="21"
+            fill="#0b1024"
+            stroke="#fbbf24"
             strokeWidth="2.5"
           />
-          <text
-            x="375"
-            y="381"
-            textAnchor="middle"
-            fontSize="16"
-            fill="#f59e0b"
-            fontWeight="bold"
-          >
-            👑
-          </text>
+          <g transform="translate(375, 376)">
+            <path
+              d="M -9,4 L -11,-5 L -5,-1 L 0,-8 L 5,-1 L 11,-5 L 9,4 Z"
+              fill="#fbbf24"
+              stroke="#fef3c7"
+              strokeWidth="0.7"
+              strokeLinejoin="round"
+            />
+            <rect x="-9" y="5.5" width="18" height="2.4" rx="1.2" fill="#fde68a" />
+          </g>
         </g>
 
         {/* ── Tokens Layer ── */}
