@@ -4,11 +4,14 @@ import { AnimatePresence, motion } from "motion/react"
 import Navbar from "./components/layout/Navbar"
 import Footer from "./components/layout/Footer"
 import CosmicParticles from "./components/ui/CosmicParticles"
+import ChristmasSnow from "./components/ui/ChristmasSnow"
+import ChristmasLights from "./components/ui/ChristmasLights"
 import Home from "./pages/Home"
 import Games from "./pages/Games"
 import BlockBlast from "./pages/games/BlockBlast"
 import Ludo from "./pages/games/Ludo"
 import { portfolioAudio } from "./lib/portfolioAudio"
+import { christmasTheme } from "./lib/christmasTheme"
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -23,9 +26,26 @@ function ScrollToTop() {
 
 function GlobalFX() {
   const { pathname } = useLocation()
+  const [xmas, setXmas] = useState(() => christmasTheme.isEnabled())
+
+  useEffect(() => {
+    return christmasTheme.subscribe((next) => setXmas(next))
+  }, [])
+
   // Skip global particle overlay inside active mini-game canvases to keep gameplay 100% crisp
   if (pathname.startsWith("/games/")) return null
-  return <CosmicParticles />
+
+  return (
+    <>
+      <CosmicParticles />
+      {xmas && (
+        <>
+          <ChristmasLights />
+          <ChristmasSnow />
+        </>
+      )}
+    </>
+  )
 }
 
 function App() {

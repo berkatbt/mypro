@@ -1,0 +1,121 @@
+/* ── Christmas Theme ("Tema Natal") ────────────────────────────────────────── */
+
+html.theme-christmas ::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #dc2626, #eab308, #16a34a);
+  border-radius: 20px;
+}
+
+html.theme-christmas ::selection {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+html.theme-christmas .glass {
+  border-color: rgba(250, 204, 21, 0.22);
+  box-shadow:
+    0 0 30px rgba(220, 38, 38, 0.08),
+    0 0 24px rgba(34, 197, 94, 0.06);
+}
+
+html.theme-christmas .hero-atmosphere {
+  background:
+    radial-gradient(ellipse at 75% 32%, rgba(220, 38, 38, 0.16), transparent 52%),
+    radial-gradient(ellipse at 20% 82%, rgba(22, 163, 74, 0.14), transparent 54%),
+    radial-gradient(ellipse at 50% 12%, rgba(250, 204, 21, 0.10), transparent 46%),
+    #050505;
+}
+
+html.theme-christmas .gradient-text {
+  background: linear-gradient(120deg, #ffffff 0%, #fca5a5 26%, #fde047 52%, #86efac 78%, #ffffff 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 22px rgba(250, 204, 21, 0.32));
+}
+
+.xmas-frost-vignette {
+  box-shadow:
+    inset 0 0 85px rgba(186, 230, 253, 0.12),
+    inset 0 0 28px rgba(255, 255, 255, 0.07);
+}
+
+/* Festive Fairy Lights */
+@keyframes xmas-twinkle {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+}
+
+.xmas-bulb {
+  animation: xmas-twinkle 2.1s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes xmas-ornament-sway {
+  0%, 100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+}
+
+.xmas-ornament {
+  transform-origin: top center;
+  animation: xmas-ornament-sway 3.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes xmas-hat-bob {
+  0%, 100% {
+    transform: rotate(-12deg) translateY(0);
+  }
+  50% {
+    transform: rotate(-7deg) translateY(-1.5px);
+  }
+}
+
+.xmas-santa-hat {
+  animation: xmas-hat-bob 3.2s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+@keyframes xmas-sleigh-fly {
+  0% {
+    transform: translate3d(-260px, 28px, 0) rotate(-4deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.92;
+  }
+  50% {
+    transform: translate3d(50vw, -16px, 0) rotate(2deg);
+    opacity: 0.95;
+  }
+  92% {
+    opacity: 0.92;
+  }
+  100% {
+    transform: translate3d(calc(100vw + 240px), 18px, 0) rotate(-3deg);
+    opacity: 0;
+  }
+}
+
+.xmas-sleigh-fly {
+  animation: xmas-sleigh-fly 18s linear infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-bulb,
+  .xmas-ornament,
+  .xmas-santa-hat,
+  .xmas-sleigh-fly {
+    animation: none !important;
+  }
+}

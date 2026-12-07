@@ -223,6 +223,38 @@ class PortfolioSoundEngine {
       })
     })
   }
+
+  christmasChime() {
+    this.unlock()
+    if (!this._canPlay()) return
+    // Jingle-bell sparkle motif (E5, E5, E5, E5, G5, C5, D5, E5)
+    const motif = [
+      { freq: 659.25, delay: 0, dur: 0.14 },
+      { freq: 659.25, delay: 0.14, dur: 0.14 },
+      { freq: 659.25, delay: 0.28, dur: 0.26 },
+      { freq: 783.99, delay: 0.54, dur: 0.16 },
+      { freq: 523.25, delay: 0.70, dur: 0.18 },
+      { freq: 587.33, delay: 0.88, dur: 0.16 },
+      { freq: 659.25, delay: 1.04, dur: 0.42 },
+    ]
+    motif.forEach(({ freq, delay, dur }) => {
+      this._tone({
+        freq,
+        type: "sine",
+        duration: dur,
+        volume: 0.038,
+        delay,
+      })
+      // Shimmer octave harmonic
+      this._tone({
+        freq: freq * 2,
+        type: "triangle",
+        duration: dur * 0.75,
+        volume: 0.014,
+        delay,
+      })
+    })
+  }
 }
 
 export const portfolioAudio = new PortfolioSoundEngine()
